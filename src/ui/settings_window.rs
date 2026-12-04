@@ -119,18 +119,13 @@ impl SettingsView {
             } else {
                 return None;
             }
-        } else if let Some(n) = key_str.strip_prefix('f') {
-            if let Ok(num) = n.parse::<u8>() {
-                if (1..=24).contains(&num) {
-                    VirtualKey::F(num)
-                } else {
-                    return None;
-                }
-            } else {
+        } else {
+            let n = key_str.strip_prefix('f')?;
+            let num = n.parse::<u8>().ok()?;
+            if !(1..=24).contains(&num) {
                 return None;
             }
-        } else {
-            return None;
+            VirtualKey::F(num)
         };
 
         let binding = HotkeyBinding { modifiers, key };
