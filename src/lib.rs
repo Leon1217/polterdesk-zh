@@ -1,6 +1,7 @@
 pub mod app_state;
 pub mod boot;
 pub mod desktop;
+pub mod i18n;
 pub mod settings;
 pub mod startup;
 pub mod ui;

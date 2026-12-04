@@ -27,7 +27,7 @@ pub fn open_settings(
 ) -> Option<AnyWindowHandle> {
     let close_state = state.clone();
     let close_tx = event_tx.clone();
-    let bounds = Bounds::centered(None, size(px(530.0), px(405.0)), cx);
+    let bounds = Bounds::centered(None, size(px(660.0), px(520.0)), cx);
     let window_handle = cx
         .open_window(
             WindowOptions {

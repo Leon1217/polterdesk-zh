@@ -1,89 +1,75 @@
-<p align="center">
-  <img src="assets/logo.png" alt="Polterdesk" width="128" height="128" />
-</p>
+<p align="center"><img src="assets/logo.png" alt="Polterdesk" width="96" /></p>
 
-<h1 align="center">Polterdesk</h1>
+# Polterdesk 多语言版
 
-<p align="center">
-  Toggle desktop icon and taskbar visibility on Windows with a double-click or hotkey.<br />
-  A tiny Windows utility that stays out of your way.
-</p>
+简体中文 · [English](README.en.md)
 
-<p align="center">
-  <a href="https://github.com/EternityX/polterdesk/releases">Download</a> &middot;
-  <a href="https://github.com/EternityX/polterdesk/issues">Report a Bug</a>
-</p>
+[![Build and Release](https://github.com/Leon1217/polterdesk-zh/actions/workflows/build.yml/badge.svg)](https://github.com/Leon1217/polterdesk-zh/actions/workflows/build.yml)
 
+双击桌面空白处，或按全局快捷键，即可显示、隐藏桌面图标，并可同时切换任务栏自动隐藏。
 
-<div align="center">
+基于 [EternityX/polterdesk](https://github.com/EternityX/polterdesk) 开发，保留原作者署名、MIT 许可证及 Git 历史。多语言版由 [Leon1217](https://github.com/Leon1217) 维护。
 
-[![CI](https://github.com/EternityX/polterdesk/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/EternityX/polterdesk/actions/workflows/ci.yml)
-[![Crate Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2FEternityX%2Fpolterdesk%2Fmaster%2FCargo.toml&query=$.package.version&label=version)](https://github.com/EternityX/polterdesk)
+## 下载与运行
 
-</div>
+前往 [Releases 下载](https://github.com/Leon1217/polterdesk-zh/releases)：
 
----
+- `polterdesk-1.3.0-windows-x64.zip`：便携版，附带说明和许可证，解压后运行 `polterdesk.exe`。
+- `polterdesk.exe`：单独的可执行文件，无需安装。
+- `SHA256SUMS.txt`：用于验证下载文件完整性的 SHA-256 校验值。
 
-<p align="center">
-  <img src="https://github.com/EternityX/polterdesk/blob/master/assets/image.png" alt="Polterdesk" width="512" height="512" />
-</p>
+支持 Windows 10（1903 及以上）和 Windows 11，x64 架构。需要 [Visual C++ 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。程序未进行商业代码签名，Windows 可能显示 SmartScreen 提示。
 
-Inspired by [Stardock Fences'](https://www.stardock.com/products/fences/) double-click to hide/show desktop icons feature. **Polterdesk** is a lightweight, open-source, and most importantly, free alternative to that feature.
+## 七种界面语言
 
-## Features
+| 语言 | 配置值 |
+| --- | --- |
+| English | `en` |
+| 简体中文 | `zh-CN` |
+| 繁體中文 | `zh-TW` |
+| 日本語 | `ja` |
+| 한국어 | `ko` |
+| Deutsch | `de` |
+| Français | `fr` |
 
-- **Double-click** an empty area of your desktop to hide/show all icons
-- **Global hotkey** (default `Ctrl+Alt+H`) works from any application
-- **Taskbar auto-hide** toggles alongside icons (configurable)
-- **Click blocking** prevents accidentally opening files when icons are hidden
-- **Tray icon** with right-click menu for quick access
+默认「跟随系统」（`auto`），不支持的系统语言回退到英语。在 **系统 → 语言** 中手动选择后，设置界面、托盘右键菜单和状态提示立即切换，重启后保留。
 
-## Requirements
+自动识别中文地区和书写系统：台湾、香港、澳门及 Hant 使用繁体中文；Hans 使用简体中文。语言文件内嵌在程序中，无需另下语言包。
 
-- Windows 10 (1903+) or Windows 11
-- [Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) (if not already installed)
+## 使用方式
 
-## Usage
+1. 运行程序，通知区域出现托盘图标。
+2. 双击桌面空白处，或按默认快捷键 **Ctrl + Alt + H**，显示、隐藏图标。
+3. 单击托盘图标打开设置，右键打开快捷菜单。
+4. 在「图标」中设置快捷键；录入时按 **Esc** 清除。
+5. 在「任务栏」中选择是否与图标一同切换，或设置独立的任务栏快捷键。
+6. 在「系统」中设置语言、开机启动、启动时最小化和关闭窗口时的行为。
+7. 通过「退出 Polterdesk」退出，恢复桌面与任务栏状态。
 
-1. Download `polterdesk.exe` from the [releases page](https://github.com/EternityX/polterdesk/releases)
-2. Run it - a tray icon appears in the notification area
-3. **Double-click** the desktop to hide icons, double-click again to show them
-4. Or press **Ctrl+Alt+H** from anywhere
+配置保存在 `%APPDATA%\Polterdesk\settings.json`，与原版共用。旧配置无需手动迁移；程序同时只允许运行一个实例。
 
-### Settings
+## 从源码构建
 
-Right-click the tray icon and select **Open** (or single-click) to access settings:
-
-- **Hotkey** - click the field and press a new key combination to change it
-- **Start with Windows** - launch automatically on login
-- **Also hide taskbar** - toggle the taskbar alongside icons
-
-### Planned
-- macOS support
-
-## Building from Source
-
-### Prerequisites
-
-- Rust stable (>= 1.85) with `x86_64-pc-windows-msvc` target
-- Visual Studio Build Tools 2022 (MSVC v143)
-- Windows SDK 10.0.22621.0+
-
-### Build
+安装 Rust stable、Visual Studio 的 MSVC C++ 编译工具，以及带有 `fxc.exe` 的 Windows 10/11 SDK。
 
 ```powershell
-cargo build --release
+. ./scripts/setup-fxc.ps1
+cargo clippy --locked -- -D warnings
+cargo test --locked --lib --test settings_test
+cargo build --locked --release
+./scripts/package.ps1
 ```
 
-The binary is at `target\release\polterdesk.exe`.
+可执行文件位于 `target/release/polterdesk.exe`，便携压缩包和校验文件位于 `dist/`。其他集成测试会操作 Windows 桌面，应在合适的桌面会话中运行。
 
-### Run Tests
+推送至 `master` / `main` 后，GitHub Actions 自动检查、测试、构建并上传构建产物。推送 `v*` 标签后，验证通过再自动发布 GitHub Release。
 
-```powershell
-cargo test --lib          # unit tests
-cargo test                # all tests (requires Windows desktop)
-```
+## 参与翻译
 
-## License
+编辑 `locales/` 内的 UTF-8 JSON 文件。英文原文作为翻译键，所有语言应保留相同的键和 `{icons}`、`{taskbar}` 占位符。
 
-MIT
+测试覆盖翻译完整性、占位符一致性、系统语言识别、托盘提示长度、旧配置兼容和语言设置序列化。
+
+## 开源许可
+
+[MIT License](LICENSE)，原始版权 © 2026 EternityX。原项目与界面依赖的署名见 [NOTICE](NOTICE)；程序「关于」页面保留原作者及依赖许可证链接。

@@ -1,9 +1,11 @@
+use crate::i18n::{t, Language};
 use crate::settings::{HotkeyBinding, Modifier, VirtualKey};
 use crate::ui::theme::HideIconsTheme;
 use gpui::*;
 
 #[allow(dead_code)]
 pub struct HotkeyInput {
+    pub language: Language,
     pub binding: Option<HotkeyBinding>,
     pub pending: Option<HotkeyBinding>,
     pub conflict: bool,
@@ -29,7 +31,7 @@ impl HotkeyInput {
         if let Some(binding) = self.current_binding() {
             format_hotkey(binding)
         } else {
-            "Press a key combination...".to_string()
+            t(self.language, "Press a key combination...").to_string()
         }
     }
 

@@ -1,4 +1,5 @@
 use crate::app_state::{AppEvent, SharedState};
+use crate::i18n::{t, Language};
 use crate::settings::{
     CloseBehavior, HotkeyBinding, MinimizeBehavior, Modifier, Settings, VirtualKey,
 };
@@ -209,11 +210,15 @@ impl SettingsView {
 
     fn render_icons_tab(&mut self, cx: &mut Context<Self>) -> Div {
         let hotkey_text = if self.capturing_hotkey {
-            "Press a key combination... (Esc to clear)".to_string()
+            t(
+                self.settings.language,
+                "Press a key combination... (Esc to clear)",
+            )
+            .to_string()
         } else if let Some(ref binding) = self.settings.hotkey {
             Self::format_hotkey(binding)
         } else {
-            "Click to set hotkey".to_string()
+            t(self.settings.language, "Click to set hotkey").to_string()
         };
 
         let conflict_warning = if self.hotkey_conflict {
@@ -221,7 +226,10 @@ impl SettingsView {
                 div()
                     .text_color(HideIconsTheme::primary())
                     .text_sm()
-                    .child("This hotkey is already in use by another application."),
+                    .child(t(
+                        self.settings.language,
+                        "This hotkey is already in use by another application.",
+                    )),
             )
         } else {
             None
@@ -247,7 +255,7 @@ impl SettingsView {
                         div()
                             .text_color(HideIconsTheme::text_secondary())
                             .text_sm()
-                            .child("Hotkey"),
+                            .child(t(self.settings.language, "Hotkey")),
                     )
                     .child(
                         div()
@@ -302,7 +310,7 @@ impl SettingsView {
         section = section.child(Self::render_toggle(
             "taskbar-toggle",
             hide_taskbar,
-            "Double-click hides taskbar",
+            t(self.settings.language, "Double-click hides taskbar"),
             |this, _, _, _| {
                 this.settings.hide_taskbar_with_icons = !this.settings.hide_taskbar_with_icons;
                 this.apply_settings();
@@ -312,11 +320,15 @@ impl SettingsView {
 
         // Taskbar toggle hotkey input
         let tb_hotkey_text = if self.capturing_taskbar_hotkey {
-            "Press a key combination... (Esc to clear)".to_string()
+            t(
+                self.settings.language,
+                "Press a key combination... (Esc to clear)",
+            )
+            .to_string()
         } else if let Some(ref binding) = self.settings.taskbar_hotkey {
             Self::format_hotkey(binding)
         } else {
-            "Click to set taskbar hotkey".to_string()
+            t(self.settings.language, "Click to set taskbar hotkey").to_string()
         };
 
         let tb_hotkey_border = if self.capturing_taskbar_hotkey {
@@ -330,7 +342,10 @@ impl SettingsView {
                 div()
                     .text_color(HideIconsTheme::primary())
                     .text_sm()
-                    .child("This hotkey conflicts with another binding."),
+                    .child(t(
+                        self.settings.language,
+                        "This hotkey conflicts with another binding.",
+                    )),
             )
         } else {
             None
@@ -345,7 +360,7 @@ impl SettingsView {
                     div()
                         .text_color(HideIconsTheme::text_secondary())
                         .text_sm()
-                        .child("Taskbar toggle hotkey"),
+                        .child(t(self.settings.language, "Taskbar toggle hotkey")),
                 )
                 .child(
                     div()
@@ -378,9 +393,7 @@ impl SettingsView {
                                 cx.notify();
                                 return;
                             }
-                            if let Some(binding) =
-                                SettingsView::parse_keystroke(&event.keystroke)
-                            {
+                            if let Some(binding) = SettingsView::parse_keystroke(&event.keystroke) {
                                 this.capturing_taskbar_hotkey = false;
                                 // Validate: must differ from icon hotkey
                                 if this.settings.hotkey.as_ref() == Some(&binding) {
@@ -401,6 +414,38 @@ impl SettingsView {
     }
 
     fn render_system_tab(&mut self, cx: &mut Context<Self>) -> Div {
+        let language_ix = Language::ALL
+            .iter()
+            .position(|l| *l == self.settings.language)
+            .unwrap_or(0);
+        let mut language_group = RadioGroup::vertical("language-selector")
+            .selected_index(Some(language_ix))
+            .on_click(cx.listener(|this, ix: &usize, _window, cx| {
+                if let Some(language) = Language::ALL.get(*ix) {
+                    this.settings.language = *language;
+                    this.apply_settings();
+                    cx.notify();
+                }
+            }));
+        for language in Language::ALL {
+            language_group = language_group.child(if language == Language::Auto {
+                t(self.settings.language, "System default")
+            } else {
+                language.native_name()
+            });
+        }
+        let language_section = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(
+                div()
+                    .text_sm()
+                    .text_color(HideIconsTheme::text_secondary())
+                    .child(t(self.settings.language, "Language")),
+            )
+            .child(language_group);
+
         let minimize_ix = match self.settings.minimize_behavior {
             MinimizeBehavior::Taskbar => 0,
             MinimizeBehavior::Tray => 1,
@@ -415,10 +460,11 @@ impl SettingsView {
             .flex()
             .flex_col()
             .gap_4()
+            .child(language_section)
             .child(Self::render_toggle(
                 "startup-toggle",
                 self.settings.start_with_windows,
-                "Start with Windows",
+                t(self.settings.language, "Start with Windows"),
                 |this, _, _, _| {
                     this.settings.start_with_windows = !this.settings.start_with_windows;
                     this.apply_settings();
@@ -428,7 +474,7 @@ impl SettingsView {
             .child(Self::render_toggle(
                 "minimized-toggle",
                 self.settings.start_minimized,
-                "Start minimized to tray",
+                t(self.settings.language, "Start minimized to tray"),
                 |this, _, _, _| {
                     this.settings.start_minimized = !this.settings.start_minimized;
                     this.apply_settings();
@@ -445,7 +491,7 @@ impl SettingsView {
                         div()
                             .text_color(HideIconsTheme::text_secondary())
                             .text_sm()
-                            .child("When minimizing the window"),
+                            .child(t(self.settings.language, "When minimizing the window")),
                     )
                     .child(
                         RadioGroup::vertical("minimize-behavior")
@@ -457,8 +503,8 @@ impl SettingsView {
                                 };
                                 this.apply_settings();
                             }))
-                            .child("Minimize to taskbar")
-                            .child("Minimize to tray"),
+                            .child(t(self.settings.language, "Minimize to taskbar"))
+                            .child(t(self.settings.language, "Minimize to tray")),
                     ),
             )
             // Close behavior
@@ -471,7 +517,7 @@ impl SettingsView {
                         div()
                             .text_color(HideIconsTheme::text_secondary())
                             .text_sm()
-                            .child("When closing the window"),
+                            .child(t(self.settings.language, "When closing the window")),
                     )
                     .child(
                         RadioGroup::vertical("close-behavior")
@@ -483,8 +529,8 @@ impl SettingsView {
                                 };
                                 this.apply_settings();
                             }))
-                            .child("Exit Polterdesk")
-                            .child("Minimize to tray"),
+                            .child(t(self.settings.language, "Exit Polterdesk"))
+                            .child(t(self.settings.language, "Minimize to tray")),
                     ),
             )
     }
@@ -508,22 +554,27 @@ impl SettingsView {
                         .rounded_sm(),
                 )
                 .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .child(
-                        div()
-                            .text_lg()
-                            .font_weight(FontWeight::BOLD)
-                            .child("Polterdesk"),
-                    )
-                    .child(
-                        div()
-                            .text_color(HideIconsTheme::text_secondary())
-                            .text_sm()
-                            .child("Toggle desktop icon visibility via hotkey or double-click."),
-                    ),
-            );
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .flex()
+                        .flex_col()
+                        .child(
+                            div()
+                                .text_lg()
+                                .font_weight(FontWeight::BOLD)
+                                .child("Polterdesk"),
+                        )
+                        .child(
+                            div()
+                                .text_color(HideIconsTheme::text_secondary())
+                                .text_sm()
+                                .child(t(
+                                    self.settings.language,
+                                    "Toggle desktop icon visibility via hotkey or double-click.",
+                                )),
+                        ),
+                );
 
             let links = div()
                 .flex()
@@ -532,30 +583,24 @@ impl SettingsView {
                 .child(
                     Link::new("website-link")
                         .href("https://polterdesk.com")
-                        .child("Website"),
+                        .child(t(self.settings.language, "Website")),
                 )
                 .child(
                     Link::new("github-link")
-                        .href("https://github.com/EternityX/polterdesk")
+                        .href("https://github.com/Leon1217/polterdesk-zh")
                         .child("GitHub"),
+                )
+                .child(
+                    Link::new("upstream-link")
+                        .href("https://github.com/EternityX/polterdesk")
+                        .child("EternityX/polterdesk"),
                 );
 
-            content = content.child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap_2()
-                    .child(header)
-                    .child(links),
-            );
+            content = content.child(div().flex().flex_col().gap_2().child(header).child(links));
         }
 
         // Separator
-        content = content.child(
-            div()
-                .h(px(1.0))
-                .bg(HideIconsTheme::border()),
-        );
+        content = content.child(div().h(px(1.0)).bg(HideIconsTheme::border()));
 
         // Licenses section
         content = content.child(
@@ -568,7 +613,7 @@ impl SettingsView {
                         .text_color(HideIconsTheme::text_secondary())
                         .text_sm()
                         .font_weight(FontWeight::SEMIBOLD)
-                        .child("Open Source Licenses"),
+                        .child(t(self.settings.language, "Open Source Licenses")),
                 )
                 .child(
                     div()
@@ -632,6 +677,7 @@ impl Render for SettingsView {
         div()
             .size_full()
             .relative()
+            .font_family(self.settings.language.font_family())
             .bg(HideIconsTheme::background())
             .text_color(HideIconsTheme::text_primary())
             .flex()
@@ -639,9 +685,15 @@ impl Render for SettingsView {
             // Tip alert
             .child({
                 let tip = if self.settings.hide_taskbar_with_icons {
-                    "Double-click on your desktop to toggle visibility of icons and taskbar."
+                    t(
+                        self.settings.language,
+                        "Double-click on your desktop to toggle visibility of icons and taskbar.",
+                    )
                 } else {
-                    "Double-click on your desktop to toggle visibility of icons."
+                    t(
+                        self.settings.language,
+                        "Double-click on your desktop to toggle visibility of icons.",
+                    )
                 };
                 div()
                     .mx_4()
@@ -669,10 +721,26 @@ impl Render for SettingsView {
                                 cx.notify();
                             }
                         }))
-                        .child(Tab::new().flex_1().label("Icons"))
-                        .child(Tab::new().flex_1().label("Taskbar"))
-                        .child(Tab::new().flex_1().label("System"))
-                        .child(Tab::new().flex_1().label("About")),
+                        .child(
+                            Tab::new()
+                                .flex_1()
+                                .label(t(self.settings.language, "Icons")),
+                        )
+                        .child(
+                            Tab::new()
+                                .flex_1()
+                                .label(t(self.settings.language, "Taskbar")),
+                        )
+                        .child(
+                            Tab::new()
+                                .flex_1()
+                                .label(t(self.settings.language, "System")),
+                        )
+                        .child(
+                            Tab::new()
+                                .flex_1()
+                                .label(t(self.settings.language, "About")),
+                        ),
                 ),
             )
             // Scrollable content area

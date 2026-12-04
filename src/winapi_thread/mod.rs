@@ -129,7 +129,7 @@ fn run_message_loop(state: SharedState) {
                 }
             }
         };
-        tray::add(hwnd, hicon);
+        tray::add(hwnd, hicon, state.lock().unwrap().settings.language);
         // Reflect the startup-detected state (icons/taskbar) in the tooltip immediately,
         // rather than leaving the default "Icons visible" until the first toggle.
         update_tray_tooltip(hwnd, &state);
@@ -237,8 +237,9 @@ fn update_tray_tooltip(hwnd: HWND, state: &SharedState) {
     let guard = state.lock().unwrap();
     let icons_visible = guard.toggle_state == ToggleState::Visible;
     let taskbar_hidden = guard.taskbar_hidden;
+    let language = guard.settings.language;
     drop(guard);
-    tray::update_tooltip(hwnd, icons_visible, taskbar_hidden);
+    tray::update_tooltip(hwnd, icons_visible, taskbar_hidden, language);
 }
 
 fn handle_tray_message(lparam: LPARAM, hwnd: HWND, state: &SharedState) {
@@ -251,6 +252,7 @@ fn handle_tray_message(lparam: LPARAM, hwnd: HWND, state: &SharedState) {
             let start_with_windows = guard.settings.start_with_windows;
             let show_taskbar_toggle = !guard.settings.hide_taskbar_with_icons;
             let taskbar_hidden = guard.taskbar_hidden;
+            let language = guard.settings.language;
             drop(guard);
             tray::show_context_menu(
                 hwnd,
@@ -258,6 +260,7 @@ fn handle_tray_message(lparam: LPARAM, hwnd: HWND, state: &SharedState) {
                 start_with_windows,
                 show_taskbar_toggle,
                 taskbar_hidden,
+                language,
             );
         }
         // WM_LBUTTONUP - single click opens settings window
@@ -336,6 +339,8 @@ unsafe extern "system" fn wnd_proc(
                 return LRESULT(0);
             }
             m if m == WM_REREGISTER_HOTKEY => {
+                update_tray_tooltip(hwnd, state);
+                update_tray_tooltip(hwnd, state);
                 let guard = state.lock().unwrap();
                 let binding = guard.settings.hotkey.clone();
                 let hide_taskbar_with_icons = guard.settings.hide_taskbar_with_icons;

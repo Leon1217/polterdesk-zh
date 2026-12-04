@@ -3,6 +3,7 @@
 mod app_state;
 mod boot;
 mod desktop;
+mod i18n;
 mod settings;
 mod startup;
 mod ui;

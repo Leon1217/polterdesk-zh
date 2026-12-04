@@ -1,3 +1,4 @@
+use polterdesk::i18n::Language;
 use polterdesk::settings::{HotkeyBinding, Modifier, Settings, ThemeMode, VirtualKey};
 use std::path::PathBuf;
 
@@ -88,4 +89,43 @@ fn empty_modifiers_is_invalid() {
 fn valid_binding_passes_validation() {
     let binding = HotkeyBinding::default();
     assert!(binding.is_valid());
+}
+
+#[test]
+fn legacy_settings_follow_system_without_losing_preferences() {
+    let settings: Settings = serde_json::from_str(
+        r#"{
+        "hotkey": {"modifiers": ["ctrl", "shift"], "key": "D"},
+        "start_with_windows": true, "theme_mode": "dark",
+        "start_minimized": true, "hide_taskbar_with_icons": false
+    }"#,
+    )
+    .unwrap();
+    assert_eq!(settings.language, Language::Auto);
+    assert!(settings.start_with_windows && settings.start_minimized);
+    assert!(!settings.hide_taskbar_with_icons);
+    assert_eq!(settings.hotkey.unwrap().key, VirtualKey::Char('D'));
+}
+
+#[test]
+fn all_languages_survive_settings_roundtrip() {
+    for language in Language::ALL {
+        let settings = Settings {
+            language,
+            ..Settings::default()
+        };
+        let json = serde_json::to_string(&settings).unwrap();
+        let restored: Settings = serde_json::from_str(&json).unwrap();
+        assert_eq!(restored.language, language);
+    }
+}
+
+#[test]
+fn unknown_language_follows_system_without_resetting_settings() {
+    let mut json = serde_json::to_value(Settings::default()).unwrap();
+    json["language"] = serde_json::json!("future-language");
+    json["start_with_windows"] = serde_json::json!(true);
+    let settings: Settings = serde_json::from_value(json).unwrap();
+    assert_eq!(settings.language, Language::Auto);
+    assert!(settings.start_with_windows);
 }

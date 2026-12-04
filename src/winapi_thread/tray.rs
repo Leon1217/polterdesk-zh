@@ -1,4 +1,5 @@
 use crate::app_state::ToggleState;
+use crate::i18n::{t, tray_tooltip, Language};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::Shell::{
     Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY,
@@ -29,17 +30,18 @@ fn make_nid(hwnd: HWND) -> NOTIFYICONDATAW {
 
 fn set_tooltip(nid: &mut NOTIFYICONDATAW, text: &str) {
     let wide: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
-    let len = wide.len().min(nid.szTip.len());
+    let len = wide.len().saturating_sub(1).min(nid.szTip.len() - 1);
+    nid.szTip.fill(0);
     nid.szTip[..len].copy_from_slice(&wide[..len]);
 }
 
 /// Adds the application icon to the system tray.
-pub fn add(hwnd: HWND, hicon: HICON) {
+pub fn add(hwnd: HWND, hicon: HICON, language: Language) {
     let mut nid = make_nid(hwnd);
     nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     nid.uCallbackMessage = WM_TRAYICON;
     nid.hIcon = hicon;
-    set_tooltip(&mut nid, "Polterdesk \u{2014} Icons visible");
+    set_tooltip(&mut nid, &tray_tooltip(language, true, false));
 
     // SAFETY: nid is fully initialized with valid hwnd and icon.
     unsafe {
@@ -57,16 +59,10 @@ pub fn remove(hwnd: HWND) {
 }
 
 /// Updates the tray tooltip to reflect current icon and taskbar state.
-pub fn update_tooltip(hwnd: HWND, icons_visible: bool, taskbar_hidden: bool) {
+pub fn update_tooltip(hwnd: HWND, icons_visible: bool, taskbar_hidden: bool, language: Language) {
     let mut nid = make_nid(hwnd);
     nid.uFlags = NIF_TIP;
-    let icons_str = if icons_visible { "Visible" } else { "Hidden" };
-    let taskbar_str = if taskbar_hidden {
-        "Auto-hide"
-    } else {
-        "Normal"
-    };
-    let text = format!("Polterdesk \u{2014} Icons: {icons_str} | Taskbar: {taskbar_str}");
+    let text = tray_tooltip(language, icons_visible, taskbar_hidden);
     set_tooltip(&mut nid, &text);
 
     // SAFETY: Modifying the tooltip of an existing tray icon.
@@ -82,19 +78,35 @@ pub fn show_context_menu(
     start_with_windows: bool,
     show_taskbar_toggle: bool,
     taskbar_hidden: bool,
+    language: Language,
 ) {
     unsafe {
         // SAFETY: CreatePopupMenu creates a new empty menu.
         let menu = CreatePopupMenu();
         let Ok(menu) = menu else { return };
 
-        let open_label: Vec<u16> = "Open\0".encode_utf16().collect();
+        let open_label: Vec<u16> = t(language, "Open")
+            .encode_utf16()
+            .chain(Some(0))
+            .collect::<Vec<u16>>();
         let toggle_label: Vec<u16> = match toggle_state {
-            ToggleState::Visible => "Hide Icons\0".encode_utf16().collect(),
-            ToggleState::Hidden => "Show Icons\0".encode_utf16().collect(),
+            ToggleState::Visible => t(language, "Hide Icons")
+                .encode_utf16()
+                .chain(Some(0))
+                .collect::<Vec<u16>>(),
+            ToggleState::Hidden => t(language, "Show Icons")
+                .encode_utf16()
+                .chain(Some(0))
+                .collect::<Vec<u16>>(),
         };
-        let startup_label: Vec<u16> = "Start with Windows\0".encode_utf16().collect();
-        let close_label: Vec<u16> = "Close\0".encode_utf16().collect();
+        let startup_label: Vec<u16> = t(language, "Start with Windows")
+            .encode_utf16()
+            .chain(Some(0))
+            .collect::<Vec<u16>>();
+        let close_label: Vec<u16> = t(language, "Exit Polterdesk")
+            .encode_utf16()
+            .chain(Some(0))
+            .collect();
 
         // SAFETY: AppendMenuW adds items to the valid menu handle.
         let _ = AppendMenuW(
@@ -113,9 +125,15 @@ pub fn show_context_menu(
         // Show "Toggle Taskbar" only in separate mode
         if show_taskbar_toggle {
             let taskbar_label: Vec<u16> = if taskbar_hidden {
-                "Show Taskbar\0".encode_utf16().collect()
+                t(language, "Show Taskbar")
+                    .encode_utf16()
+                    .chain(Some(0))
+                    .collect::<Vec<u16>>()
             } else {
-                "Hide Taskbar\0".encode_utf16().collect()
+                t(language, "Hide Taskbar")
+                    .encode_utf16()
+                    .chain(Some(0))
+                    .collect::<Vec<u16>>()
             };
             let _ = AppendMenuW(
                 menu,

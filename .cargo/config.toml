@@ -1,2 +1,2 @@
-[env]
-GPUI_FXC_PATH = "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.19041.0\\x64\\fxc.exe"
+# Run ./scripts/setup-fxc.ps1 before building on Windows.
+# Discover the SDK instead of hard-coding a machine-specific version.

@@ -1,0 +1,12 @@
+Polterdesk Multilingual Edition
+
+Based on Polterdesk by EternityX:
+https://github.com/EternityX/polterdesk
+
+Original software copyright (c) 2026 EternityX, licensed under MIT.
+Internationalization and multilingual distribution maintained by Leon1217.
+The original MIT license is included in LICENSE.
+
+GPUI: https://github.com/zed-industries/zed (Apache-2.0)
+gpui-component: https://github.com/longbridge/gpui-component (Apache-2.0)
+Additional dependency license information is available in the linked source projects.

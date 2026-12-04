@@ -1,3 +1,4 @@
+use crate::i18n::Language;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -79,6 +80,9 @@ pub enum ThemeMode {
 /// User settings persisted to %APPDATA%\Polterdesk\settings.json.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Settings {
+    /// UI and tray language; Auto follows the Windows user locale.
+    #[serde(default)]
+    pub language: Language,
     #[serde(default = "default_hotkey")]
     pub hotkey: Option<HotkeyBinding>,
     pub start_with_windows: bool,
@@ -114,6 +118,7 @@ fn default_hotkey() -> Option<HotkeyBinding> {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            language: Language::Auto,
             hotkey: Some(HotkeyBinding::default()),
             start_with_windows: false,
             theme_mode: ThemeMode::Dark,
