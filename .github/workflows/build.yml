@@ -23,6 +23,8 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
       - name: Locate Windows shader compiler
         shell: pwsh
         run: ./scripts/setup-fxc.ps1

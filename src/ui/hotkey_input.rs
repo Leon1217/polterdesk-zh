@@ -16,6 +16,7 @@ pub struct HotkeyInput {
 impl HotkeyInput {
     pub fn new(binding: Option<HotkeyBinding>) -> Self {
         Self {
+            language: Language::Auto,
             binding,
             pending: None,
             conflict: false,
