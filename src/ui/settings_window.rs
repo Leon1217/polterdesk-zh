@@ -17,13 +17,15 @@ enum SettingsTab {
     Icons,
     Taskbar,
     System,
+    Language,
     About,
 }
 
-const TAB_ORDER: [SettingsTab; 4] = [
+const TAB_ORDER: [SettingsTab; 5] = [
     SettingsTab::Icons,
     SettingsTab::Taskbar,
     SettingsTab::System,
+    SettingsTab::Language,
     SettingsTab::About,
 ];
 
@@ -408,7 +410,7 @@ impl SettingsView {
         section
     }
 
-    fn render_system_tab(&mut self, cx: &mut Context<Self>) -> Div {
+    fn render_language_tab(&mut self, cx: &mut Context<Self>) -> Div {
         let language_ix = Language::ALL
             .iter()
             .position(|l| *l == self.settings.language)
@@ -429,7 +431,7 @@ impl SettingsView {
                 language.native_name()
             });
         }
-        let language_section = div()
+        div()
             .flex()
             .flex_col()
             .gap_2()
@@ -439,8 +441,10 @@ impl SettingsView {
                     .text_color(HideIconsTheme::text_secondary())
                     .child(t(self.settings.language, "Language")),
             )
-            .child(language_group);
+            .child(language_group)
+    }
 
+    fn render_system_tab(&mut self, cx: &mut Context<Self>) -> Div {
         let minimize_ix = match self.settings.minimize_behavior {
             MinimizeBehavior::Taskbar => 0,
             MinimizeBehavior::Tray => 1,
@@ -455,7 +459,6 @@ impl SettingsView {
             .flex()
             .flex_col()
             .gap_4()
-            .child(language_section)
             .child(Self::render_toggle(
                 "startup-toggle",
                 self.settings.start_with_windows,
@@ -666,6 +669,7 @@ impl Render for SettingsView {
             SettingsTab::Icons => self.render_icons_tab(cx),
             SettingsTab::Taskbar => self.render_taskbar_tab(cx),
             SettingsTab::System => self.render_system_tab(cx),
+            SettingsTab::Language => self.render_language_tab(cx),
             SettingsTab::About => self.render_about_tab(cx),
         };
 
@@ -734,6 +738,11 @@ impl Render for SettingsView {
                         .child(
                             Tab::new()
                                 .flex_1()
+                                .label(t(self.settings.language, "Language")),
+                        )
+                        .child(
+                            Tab::new()
+                                .flex_1()
                                 .label(t(self.settings.language, "About")),
                         ),
                 ),
@@ -743,6 +752,7 @@ impl Render for SettingsView {
                 div()
                     .id("settings-content")
                     .flex_1()
+                    .min_h_0()
                     .p_4()
                     .overflow_y_scrollbar()
                     .child(tab_content),

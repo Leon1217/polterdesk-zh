@@ -14,7 +14,7 @@ Requires Windows 10 (1903+) / Windows 11, x64, and the [Visual C++ Redistributab
 
 ## Languages
 
-English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch and Français. The default follows the Windows user locale; unsupported locales fall back to English. Choose **System → Language** to override it. Changes apply immediately to the settings window, tray menu and status tooltip, and persist across restarts.
+English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch and Français. The default follows the Windows user locale; unsupported locales fall back to English. Choose **Language** to override it. Changes apply immediately to the settings window, tray menu and status tooltip, and persist across restarts.
 
 Chinese locales using Hant, Taiwan, Hong Kong or Macau select Traditional Chinese; Hans selects Simplified Chinese. Existing settings without a language field continue to work.
 
@@ -24,7 +24,7 @@ Chinese locales using Hant, Taiwan, Hong Kong or Macau select Traditional Chines
 - Click the tray icon to open settings; right-click for quick actions.
 - **Icons:** change or clear the icon hotkey. Press Escape while capturing to clear it.
 - **Taskbar:** enable combined icon/taskbar toggling, or assign a separate taskbar hotkey.
-- **System:** choose a language, enable startup, start in the tray, and configure close/minimize behavior.
+- **Language:** choose the interface language. **System:** enable startup, start in the tray, and configure close/minimize behavior.
 - Use **Exit Polterdesk** to quit and restore desktop/taskbar visibility.
 
 Settings are saved in `%APPDATA%\Polterdesk\settings.json`, shared with the original application. Only one Polterdesk instance runs at a time.
