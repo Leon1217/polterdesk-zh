@@ -340,7 +340,6 @@ unsafe extern "system" fn wnd_proc(
             }
             m if m == WM_REREGISTER_HOTKEY => {
                 update_tray_tooltip(hwnd, state);
-                update_tray_tooltip(hwnd, state);
                 let guard = state.lock().unwrap();
                 let binding = guard.settings.hotkey.clone();
                 let hide_taskbar_with_icons = guard.settings.hide_taskbar_with_icons;

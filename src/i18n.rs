@@ -5,9 +5,6 @@ use std::sync::LazyLock;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Language {
-    #[default]
-    #[serde(rename = "auto", other)]
-    Auto,
     #[serde(rename = "en")]
     English,
     #[serde(rename = "zh-CN")]
@@ -22,6 +19,9 @@ pub enum Language {
     German,
     #[serde(rename = "fr")]
     French,
+    #[default]
+    #[serde(rename = "auto", other)]
+    Auto,
 }
 
 impl Language {
